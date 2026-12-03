@@ -59,11 +59,12 @@ async function execute({job,site,api,handle=processJob,signal,cache=cacheFile,hi
   if(!job?.id || !job?.lease || !job.kind)throw new Error('작업 번호와 임대를 확인할 수 없습니다.');
   const {id,lease}=job,controller=new AbortController(),key={id,lease};
   const active=signal?AbortSignal.any([controller.signal,signal]):controller.signal;
+  const trace=[];
   let busy=false,lastRenew=Date.now(),step='요청을 확인하고 있습니다.';
   const tick=async()=>{
     if(busy||active.aborted)return;
     busy=true;
-    try{await api('renew',{...key,progress:step},{timeout:18000});lastRenew=Date.now();}
+    try{await api('renew',{...key,progress:step,trace:trace.slice(-400)},{timeout:18000});lastRenew=Date.now();}
     catch(e){if([401,403,404,409,410].includes(e.status)||Date.now()-lastRenew>110000)controller.abort(new Error('작업 임대가 만료됐습니다.'));}
     finally{busy=false;}
   };
@@ -74,7 +75,7 @@ async function execute({job,site,api,handle=processJob,signal,cache=cacheFile,hi
     try{payload=JSON.parse(await fs.readFile(file,'utf8'));}catch(e){if(e.code!=='ENOENT')throw e;}
     if(!payload){
       try{
-        const result=await session.run({signal:active,historyKey},()=>handle(job,site,detail=>{step=String(detail || '').slice(0,260);}));
+        const result=await session.run({signal:active,historyKey,trace},()=>handle(job,site,detail=>{step=String(detail || '').slice(0,260);}));
         active.throwIfAborted();
         payload={result};
       }catch(e){
@@ -82,6 +83,7 @@ async function execute({job,site,api,handle=processJob,signal,cache=cacheFile,hi
         const reason=String(e.message || '작업 중 오류가 발생했습니다.');
         payload={error:/(?:ENOENT|EACCES|EPERM|[A-Za-z]:[\\/]|[\\/]Users[\\/])/.test(reason)?'PC에서 공통 스킬·템플릿 또는 작업 파일을 열 수 없습니다. 실행 프로그램과 자료 폴더를 확인해 주세요.':reason.slice(0,900)};
       }
+      if(trace.length)payload.trace=trace.slice(-400);
       await remember(file,payload);
     }
     active.throwIfAborted();

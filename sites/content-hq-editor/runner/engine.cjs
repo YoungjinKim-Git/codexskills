@@ -35,7 +35,7 @@ function publicUrl(raw) {
       !/\.(?:internal|local|localhost|test)$/i.test(u.hostname);
   } catch { return false; }
 }
-function callCodex({workspace,prompt,schema,images=[],search=false,onEvent,onTool}) {
+function callCodex({workspace,prompt,schema,images=[],search=false,onEvent,onTool=require('./trace.cjs').event}) {
   return (async()=>{
     const signal=activeSignal();
     const nonce=randomUUID(), schemaPath=path.join(workspace,nonce+'.schema.json'), output=path.join(workspace,nonce+'.json');
@@ -294,7 +294,7 @@ async function writeChannel({channel,selection,topic,workspace,outputDir,images=
    if(copyIssues.length && round<2){corrections=JSON.stringify({이전문안:slides,수정사유:copyIssues});continue;}
    progress('선택한 템플릿에서 '+card.count+'장을 PNG로 렌더링합니다.');
    const receipts=[];let files;
-   try{files=await renderCards({style:card.style,slides,account:card.account,overlay:card.overlay,opacity:card.opacity,images,sourceLabels,outputDir,receipts});}catch(e){if(!e.slideNumber)throw e;lastLayoutError=e.message;corrections=JSON.stringify({이전문안:slides,수정사유:[e.message]});continue;}
+   try{files=await require('./trace.cjs').traced('renderCards',slides.length+'장 · '+card.style,()=>renderCards({style:card.style,slides,account:card.account,overlay:card.overlay,opacity:card.opacity,images,sourceLabels,outputDir,receipts}),files=>files.map(file=>path.basename(file)).join(', '));}catch(e){if(!e.slideNumber)throw e;lastLayoutError=e.message;corrections=JSON.stringify({이전문안:slides,수정사유:[e.message]});continue;}
    progress('렌더링한 PNG의 가독성과 사실관계를 검토합니다.');
    const review=await auditCards({workspace,files,slides,sourceNote,references,brief,receipts,images,observations:copyIssues});
    const blockers=review.blockers;

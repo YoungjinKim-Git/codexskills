@@ -90,7 +90,7 @@ async function processJob(job,site,progress=()=>{},artifactRoot=path.join(root,'
           if(Date.now()-Date.parse(saved.at)<7*86400000)previous.push(...strings(saved.titles,15));
         }catch(e){if(e.code!=='ENOENT')throw e;}
       }
-      const r=await research(input,work,progress,undefined,previous);
+      const r=await require('./trace.cjs').traced('research',input.input||input.mode,()=>research(input,work,progress,undefined,previous),r=>r.topics.map(t=>t.title).join(' · ')||r.note);
       const topics=r.topics.slice(0,input.mode==='daily'?3:1).map(t=>({...t,sourceInput:input}));
       const result={topics,note:r.note,asOf:r.at};
       const name=input.mode==='daily'?'데일리-브리프':'주제-분석';
@@ -106,9 +106,11 @@ async function processJob(job,site,progress=()=>{},artifactRoot=path.join(root,'
       return result;
     }
     const selection=await settings(o,selected);
+    if(selection.card)require('./trace.cjs').event('message','cards','','카드 설정 확인 · '+[selection.card.style,selection.card.count+'장',selection.card.tone].join(' · '));
     const pendingCard=selection.channels.includes('cards')&&!selection.card;
     if(pendingCard)selection.channels=selection.channels.filter(c=>c!=='cards');
     const result={documents:[],notes:[],...(pendingCard?{pendingCard:true}:{})};
+    if(pendingCard)require('./trace.cjs').event('message','cards','','카드뉴스 설정 답변 대기 · 템플릿, 장수, 톤, 계정, 이미지, 표지');
     if(pendingCard)result.notes.push('카드뉴스는 템플릿·장수·톤·계정·이미지·표지 설정을 확인한 뒤 제작합니다.');
     if(!selection.channels.length)return result;
     const plan=await editorialPlan(selected,selection,work,selected.sourceInput.brand);
@@ -117,6 +119,7 @@ async function processJob(job,site,progress=()=>{},artifactRoot=path.join(root,'
     for(const {key:channel,direction} of plan.channels){
       activeSignal();
       try{
+      const ctx=session.getStore();if(ctx)ctx.channel={press:'보도자료',blog:'공식 블로그',cards:'카드뉴스'}[channel];
       let images=[],scenes=[],pendingImages=[];
       if(channel==='cards'){
         const card=selection.card;
@@ -129,7 +132,7 @@ async function processJob(job,site,progress=()=>{},artifactRoot=path.join(root,'
         images=await fitTransfer(images,dir);
         card.placements=images.map(publicPlacement);
       }
-      const made=await writeChannel({channel,selection,topic:selected,workspace:work,outputDir:dir,images,scenes,pendingImages,channelPlan:direction,related:result.documents.map(d=>({channel:d.channel,text:d.body})),progress});
+      const made=await require('./trace.cjs').traced('writeChannel',selected.title+' · '+direction,()=>writeChannel({channel,selection,topic:selected,workspace:work,outputDir:dir,images,scenes,pendingImages,channelPlan:direction,related:result.documents.map(d=>({channel:d.channel,text:d.body})),progress}),r=>r.files?.map(f=>f.name).join(', ')||r.text?.slice(0,180)||'원고 반환');
       if(channel==='cards'){
         const {style,account,hideAccount,overlay,opacity}=selection.card;
         const slides=await projectSlides({style,slides:made.slides,images,sourceLabels:made.sourceLabels});
