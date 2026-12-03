@@ -1,0 +1,4 @@
+Pretendard © 길형진. SIL Open Font License 1.1. See LICENSE.txt.
+펴진고딕 © 서지환. SIL Open Font License 1.1. https://github.com/Jihwan-Suh/PyeojinGothic
+그리운김정원체 © 이경환. SIL Open Font License 1.1. See KimJungwon-notice.txt.
+온글잎 승훈체 · 온글잎 언즈체 © 보이저엑스 및 각 손글씨 제공자. 웹 표시용 원본 글꼴. https://www.ownglyph.com/font

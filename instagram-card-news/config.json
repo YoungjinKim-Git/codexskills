@@ -1,0 +1,181 @@
+{
+  "version": "3.0",
+  "defaults": {
+    "template": "clean",
+    "accent_color": "#3B82F6",
+    "account_name": "my_account",
+    "slide_count": 7
+  },
+  "templates": {
+    "magazine(dark)": {
+      "description": "다크 매거진",
+      "accent_color": "#CE5356",
+      "background": "dark"
+    },
+    "minimal": {
+      "description": "깔끔하고 전문적인 스타일",
+      "accent_color": "#2D63E2",
+      "background": "light"
+    },
+    "bold": {
+      "description": "강렬하고 임팩트 있는 스타일",
+      "accent_color": "#6C5CE7",
+      "background": "gradient"
+    },
+    "elegant": {
+      "description": "고급스럽고 세련된 스타일",
+      "accent_color": "#D4AF37",
+      "background": "dark"
+    },
+    "premium": {
+      "description": "다크 프리미엄 바이브런트 스타일",
+      "accent_color": "#A855F7",
+      "background": "dark-gradient"
+    },
+    "toss": {
+      "description": "토스 스타일 울트라 미니멀",
+      "accent_color": "#3182F6",
+      "background": "dark-flat"
+    },
+    "magazine": {
+      "description": "매거진 스타일 포토 + 화이트 클린",
+      "accent_color": "#3B82F6",
+      "background": "photo-white"
+    },
+    "clean": {
+      "description": "클린 에디토리얼 스타일 라이트그레이 + 그린 하이라이트",
+      "accent_color": "#8BC34A",
+      "background": "light-gray"
+    },
+    "blueprint": {
+      "description": "블루프린트 프레젠테이션 스타일 라이트블루그레이 + 소프트블루",
+      "accent_color": "#7BA7CC",
+      "background": "light-blue-gray"
+    },
+    "soi-1": {
+      "codexName": "mypet_01",
+      "label": "소이 양식 1",
+      "description": "사진 중심 제품 해설",
+      "accent_color": "#F0B000",
+      "layouts": {
+        "cover": {
+          "purpose": "사진 표지",
+          "minPhotos": 0,
+          "maxPhotos": 1
+        },
+        "inner-1": {
+          "purpose": "중요 문장과 강조 포인트",
+          "minPhotos": 1,
+          "maxPhotos": 1
+        },
+        "inner-2": {
+          "purpose": "핵심 한 줄과 설명",
+          "minPhotos": 0,
+          "maxPhotos": 1
+        },
+        "inner-3": {
+          "purpose": "사진 해설과 강조 문구",
+          "minPhotos": 1,
+          "maxPhotos": 1
+        },
+        "inner-4": {
+          "purpose": "사진 위 1~3곳 주석",
+          "minPhotos": 1,
+          "maxPhotos": 1
+        },
+        "cta": {
+          "purpose": "양식1 속지2 기반 행동 안내",
+          "minPhotos": 0,
+          "maxPhotos": 1
+        }
+      }
+    },
+    "soi-2": {
+      "codexName": "mypet_02",
+      "label": "소이 양식 2",
+      "description": "말풍선과 메모 매거진",
+      "accent_color": "#F0B000",
+      "layouts": {
+        "cover": {
+          "purpose": "매거진 표지",
+          "minPhotos": 0,
+          "maxPhotos": 1
+        },
+        "inner-1": {
+          "purpose": "말풍선과 메모, 선택적 누끼 사진",
+          "minPhotos": 1,
+          "maxPhotos": 2
+        },
+        "inner-2": {
+          "purpose": "핀으로 짚는 장면 해설",
+          "minPhotos": 1,
+          "maxPhotos": 1
+        },
+        "inner-3": {
+          "purpose": "두 장면 문답",
+          "minPhotos": 2,
+          "maxPhotos": 2
+        },
+        "inner-4": {
+          "purpose": "메시지 창 한 줄 질문",
+          "minPhotos": 0,
+          "maxPhotos": 1
+        },
+        "inner-5": {
+          "purpose": "사진과 후기 요약",
+          "minPhotos": 1,
+          "maxPhotos": 1
+        },
+        "cta": {
+          "purpose": "양식2 속지4 기반 행동 안내",
+          "minPhotos": 0,
+          "maxPhotos": 1
+        }
+      }
+    },
+    "soi-3": {
+      "codexName": "mypet_03",
+      "label": "소이 양식 3",
+      "description": "게시판·비교·체크리스트",
+      "accent_color": "#F0B000",
+      "layouts": {
+        "cover": {
+          "purpose": "게시판 표지",
+          "minPhotos": 0,
+          "maxPhotos": 1
+        },
+        "inner-1": {
+          "purpose": "게시판 도입과 캡션",
+          "minPhotos": 1,
+          "maxPhotos": 1
+        },
+        "inner-2": {
+          "purpose": "두 사진과 설명 비교",
+          "minPhotos": 2,
+          "maxPhotos": 2
+        },
+        "inner-3": {
+          "purpose": "핵심 인용과 해설",
+          "minPhotos": 1,
+          "maxPhotos": 1
+        },
+        "inner-4": {
+          "purpose": "체크리스트와 결론",
+          "minPhotos": 0,
+          "maxPhotos": 1
+        },
+        "cta": {
+          "purpose": "양식3 속지4 기반 행동 안내",
+          "minPhotos": 0,
+          "maxPhotos": 1
+        }
+      }
+    }
+  },
+  "dimensions": {
+    "width": 1080,
+    "height": 1350
+  },
+  "output_dir": "output",
+  "workspace_dir": "workspace"
+}

@@ -1,0 +1,6 @@
+node_modules/
+.pnpm-store/
+.env
+.env.*
+콘텐츠-HQ/
+instagram-card-news/output/
