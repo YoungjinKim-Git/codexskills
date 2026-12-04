@@ -2,6 +2,10 @@
 
 팀원 각자의 PC에서 Codex로 주제를 조사하고 보도자료, 공식 블로그, 인스타그램 카드뉴스를 제작합니다.
 
+## 사이트에서 내 PC 연결하기
+
+Windows에서 Node.js 22 이상과 Codex CLI를 준비한 후 이 폴더의 **콘텐츠 HQ 시작.cmd**를 더블클릭하세요. 열린 전용 브라우저에서 사이트에 로그인하고 **내 PC 연결**을 한 번 누르세요. 작업 중에는 이 창을 열어 두세요. 종료했다면 같은 파일을 더블클릭해 다시 시작합니다. PC와 계정의 연결은 보관됩니다. Codex에서 직접 스킬을 사용할 때는 프로그램을 열 필요가 없습니다.
+
 ## 처음 사용하는 팀원
 
 1. 이 저장소 전체를 복제하거나 GitHub의 **Code → Download ZIP**으로 내려받아 압축을 풉니다. 숨김 폴더인 `.agents`를 포함해 폴더 구조를 유지하세요.
@@ -19,8 +23,9 @@ npm ci --prefix instagram-card-news
 
 Puppeteer가 내려받은 브라우저를 사용합니다. 기존 Chrome이나 Edge를 사용하려면 환경 변수 `PUPPETEER_EXECUTABLE_PATH`에 그 PC의 실제 브라우저 실행 파일 경로를 지정하세요. 유튜브 원본 영상 캡처를 사용할 Windows PC에서는 PowerShell에서 `.\content-hq-pc\setup-video-tools.ps1`을 한 번 실행합니다.
 
-마이펫닥터의 Codex 스타일 이름은 `mypet_01`, `mypet_02`, `mypet_03`입니다. 기존 Windows 카드 편집기는 `sites/content-hq-editor/작업실 열기.cmd`로 엽니다. 편집기에서 새 제작을 요청할 때는 해당 PC에 Codex CLI를 설치하고 로그인하세요. 웹 작업 PC 연결은 [기존 편집기 연결 안내](sites/content-hq-editor/runner/README.md)를 따릅니다.
+마이펫닥터의 Codex 스타일 이름은 `mypet_01`, `mypet_02`, `mypet_03`입니다. 기존 Windows 카드 편집기는 `sites/content-hq-editor/작업실 열기.cmd`로 엽니다. 편집기에서 새 제작을 요청할 때는 해당 PC에 Codex CLI를 설치하고 로그인하세요. 
 
 ## 업데이트
 
 Git으로 복제한 팀원은 프로젝트 폴더에서 `git pull --ff-only`를 실행하고 새 Codex 채팅을 엽니다. 의존성 잠금 파일이 바뀌면 카드뉴스 설치 명령을 다시 실행하세요. ZIP을 사용한다면 새 버전을 별도 폴더에 풉니다.
+
