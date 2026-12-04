@@ -9,7 +9,7 @@ try {
     $candidates=@((Get-Command node.exe -ErrorAction SilentlyContinue).Source, "$env:ProgramFiles\nodejs\node.exe", "$env:USERPROFILE\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe")
     foreach($candidate in $candidates){
         if($candidate -and (Test-Path -LiteralPath $candidate)){
-            $major=& $candidate -p 'process.versions.node.split(".")[0]'
+            $major=& $candidate -p 'parseInt(process.versions.node)'
             if([int]$major -ge 22){$node=$candidate;break}
         }
     }
@@ -40,3 +40,4 @@ try {
     & $node (Join-Path $PSScriptRoot 'personal.cjs')
     exit $LASTEXITCODE
 } catch {Write-Host $_.Exception.Message;exit 1}
+
