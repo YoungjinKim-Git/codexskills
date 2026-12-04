@@ -66,9 +66,7 @@ async function goDeck(input) {
   current = previous || {...input,id};
   if (!previous) await save(current);
   localStorage.setItem(recentKey,id);
-  if(/^mypet_0[123]$/.test(current.style)){location.assign('./edit.html?deck='+encodeURIComponent(id));return;}
-  if (location.hash !== '#editor') location.hash = 'editor';
-  else await route();
+  location.assign('./edit.html?deck='+encodeURIComponent(id));
 }
 
 async function route() {
@@ -84,7 +82,7 @@ async function route() {
     if (current.id === exampleId) await save(current);
   }
   if (serial !== operation) return;
-  if(/^mypet_0[123]$/.test(current.style) && !new URLSearchParams(location.search).has('classic')){
+  if(!new URLSearchParams(location.search).has('classic')){
     location.replace('./edit.html?deck='+encodeURIComponent(current.id));return;
   }
   selectView(true);
