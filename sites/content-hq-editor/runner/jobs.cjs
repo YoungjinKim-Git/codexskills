@@ -125,6 +125,7 @@ async function processJob(job,site,progress=()=>{},artifactRoot=path.join(root,'
         const card=selection.card;
         if(card.imageMode==='auto'){
           scenes=await visualOutline({topic:selected,input:selected.sourceInput,selection,workspace:work,channelPlan:direction});
+          if(scenes.some(s=>s.frames))await fs.writeFile(path.join(dir,'사진-배치계획.json'),JSON.stringify(scenes,null,2));
           const media=await require('./auto-media.cjs').compose({dir,workspace:work,topic:selected,input:selected.sourceInput,scenes,allowVideoFallback:card.videoFallback,progress});
           images=media.matches; pendingImages=media.issues;
           result.notes.push(...media.notes,...pendingImages.map(i=>i.slide+'장 · '+i.reason));
@@ -153,3 +154,4 @@ async function processJob(job,site,progress=()=>{},artifactRoot=path.join(root,'
   }
 }
 module.exports={processJob,settings,selectedTopic,sourceInput,userImages};
+

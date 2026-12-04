@@ -15,6 +15,17 @@ function isVideo(url) {
 }
 
 async function compose({dir,workspace,topic,input,scenes,exclude=[],videoSource,nearTime,allowVideoFallback=false,progress=()=>{},services={}}) {
+  if(scenes.some(s=>s.frames)){
+    const combined={matches:[],issues:[],notes:[]}, excluded=[...exclude];
+    const count=Math.max(0,...scenes.map(s=>s.frames?.length||0));
+    for(let slot=0;slot<count;slot++){
+      const targets=scenes.filter(s=>s.frames?.[slot]).map(({frames,photos,...s})=>({...s,frame:frames[slot],visual:photos[slot]+' · 사진 칸 '+frames[slot].join('×')+'px와 같은 비율로 구성. 프레임을 채우고 핵심 피사체와 설명 표시를 안쪽에 둔다.'}));
+      const batch=await compose({dir,workspace,topic,input,scenes:targets,exclude:excluded,videoSource,nearTime,allowVideoFallback,progress,services});
+      for(const image of batch.matches){combined.matches.push({...image,slot:slot+1});excluded.push(image.digest)}
+      combined.issues.push(...batch.issues);combined.notes.push(...batch.notes);
+    }
+    return combined;
+  }
   const select = services.select || selectVisuals;
   const find = services.find || articles.findArticleImages;
   const fetchImage = services.fetchImage || articles.fetchArticleImage;

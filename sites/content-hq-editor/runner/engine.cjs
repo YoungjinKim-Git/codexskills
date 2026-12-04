@@ -118,11 +118,14 @@ async function editorialPlan(topic,selection,workspace,researchBrand) {
 
 async function visualOutline({topic,input,selection,workspace,channelPlan=''}) {
  const requiredText={type:'string',minLength:1};
- const scene=object({headline:requiredText,body:requiredText,need:{type:'string',enum:['record','illustration','text']},visual:textField,query:textField});
+ const frames=require(path.join(require('./paths.cjs').cardRoot,'frame-sizes.json'))[selection.card.style];
+ const extra=frames?{type:{type:'string',enum:Object.keys(frames)},photos:array(requiredText)}:{};
+ const scene=object({...extra,headline:requiredText,body:requiredText,need:{type:'string',enum:['record','illustration','text']},visual:textField,query:textField});
  const count=selection.card.count,originalOnly=videoInput(input)&&!selection.card.videoFallback;
  const planSchema=object({scenes:{...array(scene),minItems:count,maxItems:count}});
  const prompt=[
    guide,await skill('instagram-card-news'),JSON.stringify({topic,input,channelPlan,layouts:layout.layoutsFor(selection.card.style),audience:selection.audience||topic.audience,brand:selection.brand,card:selection.card,memo:selection.memo}),
+   frames?'속지별 사진 수와 각 칸의 실측 너비·높이: '+JSON.stringify(frames)+' 장마다 type과 photos를 먼저 확정한다. 첫 장은 cover, 나머지는 적절한 본문 타입을 고른다. photos에는 각 칸의 장면과 구도를 하나씩 적는다. 텍스트 장은 빈 배열로 쓴다.':'',
    'channelPlan에 장별로 정한 내용과 순서가 있으면 각 장의 headline·body와 장면을 같은 순서로 맞춘다. 장면이 없으면 해당 장에서 허용한 텍스트 대안을 따른다. 영상 링크를 제공한 상품 광고는 원본 광고 장면으로 전달할 수 있는 내용을 우선 기획하고 실제 포장·제품·인물은 record로 표시한다. 원문에 없는 일반론을 설명용 사진으로 늘리지 않는다.',
    '원료 자막 해설, 버전 비교, 환불 조건처럼 화면이 설명하는 정보 자체가 중심이면 text로 기획하고 인용 근거를 확보한다. 사진에 제품을 직접 보여주는 것이 요청된 장에서만 해당 제품 사진을 필수로 한다.',
    '카피를 먼저 기획한다. 주제 근거에 맞는 제목·본문·필요한 사진 내용을 장 순서대로 정확히 '+selection.card.count+'개 작성한다. 실제로 특정 상품·인물·행사·장소를 보여줘야 하면 record, 생활 예시·개념 장면은 illustration, 숫자·인용·CTA처럼 글만으로 의도적으로 충분하면 text. 사진이 필요한 장을 text로 회피하지 않는다. 시각 자료가 유용한 표지와 본문 장에 구체적인 장면을 제안한다. query는 Google/Naver 검색에 보낼 공개 검색어다. 사내 자료의 미공개 식별 정보·제품명·발표내용 대신 일반적인 장면 검색어를 쓴다.'
@@ -132,10 +135,11 @@ async function visualOutline({topic,input,selection,workspace,channelPlan=''}) {
    const {value}=await callCodex({workspace,schema:planSchema,prompt:[prompt,feedback].filter(Boolean).join('\n')});
    const scenes=value.scenes;
    if(scenes.length!==count)feedback='요청은 '+count+'장인데 '+scenes.length+'장을 받았습니다.';
+   else if(frames && scenes.some((s,i)=>!frames[s.type]?.[s.photos.length] || (s.type==='cover')!==(i===0) || (s.photos.length===0)!==(s.need==='text')))feedback='사진 수와 표지·본문 타입을 실측 규격과 일치시키세요.';
    else if(!scenes.some(s=>s.need!=='text'))feedback='사진 자동 구성으로 요청한 표지 또는 본문에 원본에서 확인할 구체적인 장면이 필요합니다.';
    else{
      const i=scenes.findIndex(s=>!s.headline.trim()||!s.body.trim()||(s.need!=='text'&&(!s.visual.trim()||(!originalOnly&&!s.query.trim()))));
-     if(i<0)return scenes.map((s,i)=>({...s,slide:i+1}));
+     if(i<0)return scenes.map((s,i)=>({...s,slide:i+1,...(frames?{frames:frames[s.type][s.photos.length]}:{})}));
      feedback=(i+1)+'장의 제목·본문과 필요한 장면 설명을 작성하세요.'+(originalOnly?'':' 사진이 필요한 장은 공개 검색어도 입력하세요.');
    }
    feedback+=' 직전 장별 기획을 이 조건에 맞게 고치세요. '+JSON.stringify(scenes);
@@ -148,7 +152,7 @@ async function selectVisuals({workspace,scenes,candidates}) {
  const schema=object({matches:array(object({slide:{type:'integer'},number:{type:'integer'},caption:textField}))});
  const {value}=await callCodex({workspace,schema,images:candidates.map(c=>c.path),prompt:[
    guide,await skill('instagram-card-news'),'각 첨부 사진의 실제 픽셀과 출처를 확인하고 장별로 가장 적합한 한 장씩만 선택한다. 사진 번호는 첨부 순서이며 한 사진의 중복 배정은 금지한다. 장에 적합한 사진이 없으면 그 장을 생략한다. 구독 안내, 원문과 무관한 광고 배너, 빈 프레임·중복·흐린 이미지는 제외한다. 지정한 원본 광고 속 실제 브랜드 로고·제품 패키지·광고 장면은 해당 대상을 확인하는 근거로 사용한다. 화면 자막은 원문 문구로만 취급한다. record는 실제 대상, 사건, 제품 및 맥락이 원 출처와 이미지에서 일치해야 한다. 유사한 다른 상품·행사·사람 사진은 제외한다. caption은 사진에서 확인 가능한 짧은 한국어 캡션이다.',
-   JSON.stringify({scenes,candidates:info})
+   'frame의 너비·높이 비율로 채워도 피사체·제품명·화살표가 온전히 보이는 사진을 선택한다.',JSON.stringify({scenes,candidates:info})
  ].join('\n\n')});
  return value.matches;
 }
@@ -246,7 +250,7 @@ async function writeChannel({channel,selection,topic,workspace,outputDir,images=
  const setLayouts=layout.layoutsFor(card.style);
  const sourceImages=[...new Set(images.map(i=>i.path))];
  const imageOrder=images.map(i=>({input:sourceImages.indexOf(i.path)+1,slide:i.slide,slot:i.slot,kind:i.kind,source:i.source,time:i.time,credit:i.credit}));
- const base=[...context,'제작 전 확인할 카드 '+card.count+'장을 기획한다. 첫 장은 표지다. mypet_01, mypet_02, mypet_03의 마지막 장은 적합한 본문 속지이며 CTA는 선택 사항이다. 그 밖의 스타일은 마지막 장을 CTA로 구성한다. 본문은 선택한 스타일이 지원하는 레이아웃 중 내용에 적합한 타입을 고른다. 권한 확인과 발행 담당자용 메모는 제목·본문·템플릿 필드에 인쇄하지 않는다. channelPlan의 장별 요구를 먼저 채우고 장면은 이를 뒷받침하는 데 사용한다. 재검수로 장간 내용을 옮기면 출발 장과 도착 장을 함께 수정해 정보를 반복하지 않는다. 각 장 type과 headline, body를 작성하고 템플릿 전용 필드는 details의 key/value로 준다. 빈 장식성 필드는 생략. 인용과 통계는 근거가 있는 경우만. 사진 위치는 card.placements의 slide,slot을 따른다. '+(setLayouts?'선택한 세트 안의 layouts에 있는 타입만 사용한다. 각 타입의 purpose와 minPhotos/maxPhotos를 기준으로 확정된 사진 수 및 메시지에 맞춘다.':'사진이 있는 본문만 content-image 또는 content-fullimage, 사진 없는 본문은 나머지 타입.')+' scenes가 있으면 기획된 장 순서·메시지·사진과 일치하게 쓴다. 공식 사진 대기 중인 장에 존재하지 않는 사진을 언급하지 않는다. 근거 원문 URL은 sourceNote에 적는다.','이미 확보한 프레임의 자막이나 장면을 인용하면 frameNumbers에 첨부 input 번호를 넣는다. 다른 장의 프레임도 인용할 수 있다. 자막은 영상에서의 주장으로만 귀속한다. 불필요한 자막이 보이면 crop에 실제 CSS 배치(slot,fit,x,y,zoom)를 넣는다. crop과 frameNumbers는 필요 없으면 빈 배열. sourceNote에는 자료명과 링크만 넣고 호스트에게 출처나 크롭을 맡기는 지시는 쓰지 않는다.',JSON.stringify({scenes,fields,layouts:setLayouts,requiredByType:setLayouts?undefined:layout.required})];
+ const base=[...context,'제작 전 확인할 카드 '+card.count+'장을 기획한다. 첫 장은 표지다. mypet_01, mypet_02, mypet_03의 마지막 장은 적합한 본문 속지이며 CTA는 선택 사항이다. 그 밖의 스타일은 마지막 장을 CTA로 구성한다. 본문은 선택한 스타일이 지원하는 레이아웃 중 내용에 적합한 타입을 고른다. 권한 확인과 발행 담당자용 메모는 제목·본문·템플릿 필드에 인쇄하지 않는다. channelPlan의 장별 요구를 먼저 채우고 장면은 이를 뒷받침하는 데 사용한다. 재검수로 장간 내용을 옮기면 출발 장과 도착 장을 함께 수정해 정보를 반복하지 않는다. 각 장 type과 headline, body를 작성하고 템플릿 전용 필드는 details의 key/value로 준다. 빈 장식성 필드는 생략. 인용과 통계는 근거가 있는 경우만. 사진 위치는 card.placements의 slide,slot을 따른다. '+(setLayouts?'선택한 세트 안의 layouts에 있는 타입만 사용한다. 각 타입의 purpose와 minPhotos/maxPhotos를 기준으로 확정된 사진 수 및 메시지에 맞춘다.':'사진이 있는 본문만 content-image 또는 content-fullimage, 사진 없는 본문은 나머지 타입.')+' scenes가 있으면 기획된 장 순서·메시지·사진과 일치하게 쓴다. 공식 사진 대기 중인 장에 존재하지 않는 사진을 언급하지 않는다. 근거 원문 URL은 sourceNote에 적는다.','이미 확보한 프레임의 자막이나 장면을 인용하면 frameNumbers에 첨부 input 번호를 넣는다. 다른 장의 프레임도 인용할 수 있다. 자막은 영상에서의 주장으로만 귀속한다. 불필요한 자막이 보이면 crop에 실제 CSS 배치(slot,fit,x,y,zoom)를 넣는다. crop과 frameNumbers는 필요 없으면 빈 배열. sourceNote에는 자료명과 링크만 넣고 호스트에게 출처나 크롭을 맡기는 지시는 쓰지 않는다.',' 장별 scenes.type이 있으면 해당 속지와 사진 칸을 그대로 사용한다.'+JSON.stringify({scenes,fields,layouts:setLayouts,requiredByType:setLayouts?undefined:layout.required})];
  if(previousCards?.seriesInstruction)base.push('이번 전체 원고 수정 요청을 우선한다. 제목·사진 묘사만 되풀이하지 말고 확인된 사실, 영상에서 밝힌 경험, 독자가 판단할 차이를 구체적으로 쓴다. 사용자가 확인해 준 브랜드 제도와 개별 제품 적용·조건을 구분하고 불명확한 내용은 단정하지 않는다.',previousCards.seriesInstruction);
  let corrections=previousCards ? JSON.stringify({이전문안:previousCards.slides,수정사유:previousCards.review.blockers}) : '';
  let lastLayoutError='', rendered;
@@ -274,10 +278,19 @@ async function writeChannel({channel,selection,topic,workspace,outputDir,images=
      }
    }
    lastLayoutError=layout.validate(slides,card,fields);
+   if(!lastLayoutError && scenes.some((s,i)=>s.frames && s.type!==slides[i]?.type))lastLayoutError='사진 기획에서 확정한 장별 속지 type을 유지하세요.';
    if(!lastLayoutError){
      for(const [index,slide] of slides.entries()){
        if(!attachEvidence(slide,topic,images,sourceLabels)||(slide.crop||[]).some(c=>!card.placements.some(p=>p.slide===index+1&&p.slot===c.slot))){
          lastLayoutError=(index+1)+'장의 자료 번호·프레임 번호와 실제 배치 슬롯을 확인하세요.';break;
+       }
+       const scene=scenes[index];
+       if(scene?.frames && index>0 && !previousCards){
+         for(const item of card.placements.filter(p=>p.slide===index+1)){
+           const existing=slide.crop.find(c=>c.slot===item.slot);
+           if(existing)existing.fit='cover';
+           else slide.crop.push({slot:item.slot,fit:'cover',x:50,y:50,zoom:1});
+         }
        }
        slide.keepTogether=[...new Set([...(publication.keepTogether||[]),...(slide.keepTogether||[])])];
      }
@@ -310,3 +323,4 @@ async function writeChannel({channel,selection,topic,workspace,outputDir,images=
  return {text:copy,slides,sourceNote,sourceLabels,review,receipts,files:[...files.map((f,i)=>({key:path.basename(f),name:selection.brand+'-'+path.basename(f),label:(i+1)+'장',kind:'png'})),{key:'cards.md',name:selection.brand+'-카드문안.md',label:'카드 문안과 출처',kind:'markdown'}]};
 }
 module.exports={attachEvidence,auditCards,callCodex,research,writeChannel,editorialPlan,publicUrl,visualOutline,selectVisuals,reviewReplacement,cardCopy};
+
