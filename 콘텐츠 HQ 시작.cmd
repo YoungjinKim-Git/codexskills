@@ -1,13 +1,11 @@
 @echo off
-chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
-where node >nul 2>&1 || (echo Node.js 22 이상을 먼저 설치해 주세요. & pause & exit /b 1)
-where codex >nul 2>&1 || (echo Codex CLI를 먼저 설치해 주세요. & pause & exit /b 1)
-call codex login status >nul 2>&1 || call codex login
-if errorlevel 1 (pause & exit /b 1)
-if not exist "instagram-card-news\node_modules\puppeteer\package.json" (
- call npm ci --prefix instagram-card-news
- if errorlevel 1 (pause & exit /b 1)
+if not exist "sites\content-hq-editor\runner\launch-personal.ps1" (
+  echo Please extract the complete Content HQ ZIP, then open this file inside that folder.
+  start "" "https://github.com/YoungjinKim-Git/codexskills/archive/refs/heads/main.zip"
+  pause
+  exit /b 1
 )
-node sites\content-hq-editor\runner\personal.cjs
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ".\sites\content-hq-editor\runner\launch-personal.ps1" %*
 if errorlevel 1 pause
