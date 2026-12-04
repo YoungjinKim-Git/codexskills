@@ -37,7 +37,8 @@ try {
     }
     & $codex login status
     if($LASTEXITCODE){& $codex login;if($LASTEXITCODE){throw 'Codex 로그인을 완료한 뒤 다시 열어 주세요.'}}
-    & $node (Join-Path $PSScriptRoot 'personal.cjs')
+    & $node (Join-Path $PSScriptRoot 'shared.cjs')
     exit $LASTEXITCODE
 } catch {Write-Host $_.Exception.Message;exit 1}
+
 
