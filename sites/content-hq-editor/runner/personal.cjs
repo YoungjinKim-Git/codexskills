@@ -38,12 +38,14 @@ async function main(){
  while(!controller.signal.aborted){
   try{
    if(new URL(page.url()).origin===site){
-    const consent=await page.evaluate(()=>{window.hqPersonalDevice=true;window.dispatchEvent(new Event('hq-device-ready'));const accepted=window.hqDeviceConsent===true;window.hqDeviceConsent=false;return accepted});
+    const consent=await page.evaluate(()=>{if(!window.hqPersonalDevice){window.hqPersonalDevice=true;window.dispatchEvent(new Event('hq-device-ready'))}const accepted=window.hqDeviceConsent===true;window.hqDeviceConsent=false;return accepted});
     if(consent){
      try{await request('device/connect',{device});await page.evaluate(()=>window.dispatchEvent(new CustomEvent('hq-device-result',{detail:'연결되었습니다.'})))}
      catch(e){await page.evaluate(detail=>window.dispatchEvent(new CustomEvent('hq-device-result',{detail})),e.message);throw e}
     }
-    if((await api('status',{})).paired){
+    const paired=(await api('status',{})).paired;
+    await page.evaluate(value=>{if(window.hqThisDevice!==value){window.hqThisDevice=value;window.dispatchEvent(new Event('hq-device-ready'))}},paired);
+    if(paired){
      const {job}=await api('claim',{});
      if(job)await execute({job,site:site+'/'+createHash('sha256').update(device).digest('hex'),api,signal:controller.signal,historyKey:createHash('sha256').update(device).digest('hex')});
     }
@@ -54,3 +56,4 @@ async function main(){
  }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1});
+
